@@ -206,9 +206,9 @@ for(const side of [-1,1]){
  for(const z of [-20,-10,0,10,20])box(side*9.5,0,z,9,5,.28,wallMat,true);
 }
 for(const z of [-24,24]){
- // End walls leave a central passage for the entrance and exit.
- box(-7,0,z,14,5,.35,wallMat,true);
- box(7,0,z,14,5,.35,wallMat,true);
+ // Keep a four-metre central opening for the entrance and exit.
+ box(-8,0,z,12,5,.35,wallMat,true);
+ box(8,0,z,12,5,.35,wallMat,true);
 }
 const ceilingMat=mat(0x101116,.98);
 const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(10,48),ceilingMat);ceiling.rotation.x=Math.PI/2;ceiling.position.y=5;scene.add(ceiling);
@@ -226,9 +226,11 @@ for(const z of [-23.5,23.5])box(0,4.76,z,9.8,.18,.12,trimMat);
 // Doorway at the far end. The door opens only after all sigils are found.
 const exitDoor=new THREE.Group();exitDoor.position.set(0,0,-23.73);scene.add(exitDoor);
 const doorLeaf=new THREE.Mesh(new THREE.BoxGeometry(3.15,4.25,.24),woodMat);doorLeaf.position.set(0,2.12,0);doorLeaf.castShadow=true;exitDoor.add(doorLeaf);
-const doorPanel=box(0,0,-23.45,2.7,.0,.1,trimMat);
+
 const handle=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),mat(0xa77b43,.35,.7));handle.position.set(1.18,2.05,.17);exitDoor.add(handle);
 const exitGlow=pointLight(0,2.5,-22.9,0x8c1f2c,.35,7,.1);
+const exitBlocker={minX:-1.65,maxX:1.65,minZ:-24.25,maxZ:-23.47};
+colliders.push(exitBlocker);
 
 // Room dressing: desks, beds, cabinets, shelves and damaged paintings.
 function table(x,z){
@@ -432,7 +434,7 @@ function interact(){
   objective.textContent=state.collected===3?'The exit is waiting. Run.':'Find the remaining sigils ('+(3-state.collected)+' left)';
   sfx('pickup');flashPulse();
  }else if(state.collected===3){
-  state.mode='won';sfx('door');exitDoor.rotation.y=-1.42;
+  state.mode='won';sfx('door');colliders.splice(colliders.indexOf(exitBlocker),1);exitDoor.rotation.y=-1.42;
   setTimeout(()=>showEnd(true),900);
  }else{
   noiseBurst(.16,.06,850);objective.textContent='The lock is cold. Three sigils are missing.';
